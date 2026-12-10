@@ -39,7 +39,7 @@ def build_prompt_texts(classname, template):
 def is_weighted_prompt_fusion(template) -> bool:
     return (
         isinstance(template, dict)
-        and template.get("__eemf_prompt_type__") == "weighted_fusion"
+        and template.get("__eemc_prompt_type__") == "weighted_fusion"
     )
 
 

@@ -9,15 +9,15 @@ import torch
 import yaml
 
 from data_utils.prompt_utils import get_prompt_template
-from eemf.evaluation.dataloaders import build_test_data_loader
-from eemf.evaluation.model_loader import load_models
-from eemf.evaluation.text_classifier import (
+from eemc.evaluation.dataloaders import build_test_data_loader
+from eemc.evaluation.model_loader import load_models
+from eemc.evaluation.text_classifier import (
     build_prompt_texts,
     clip_classifier,
     is_weighted_prompt_fusion,
 )
-from eemf.evaluation.protocols import apply_dataset_args
-from eemf.method.constants import (
+from eemc.evaluation.protocols import apply_dataset_args
+from eemc.method.constants import (
     ENTROPY_CAP,
     LOCAL_CENTERS,
     NEG_CAP,
@@ -25,7 +25,7 @@ from eemf.method.constants import (
     TEXT_DIST_MIN_VAR,
     ZERO_SHOT_PROMPT_SOURCE,
 )
-from eemf.utils.seed import set_random_seed
+from eemc.utils.seed import set_random_seed
 from llm.prompt_generator import get_prompt_cache_path
 
 

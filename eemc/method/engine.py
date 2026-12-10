@@ -5,31 +5,31 @@ from typing import Optional
 
 import torch
 
-from eemf.method.cache_items import (
+from eemc.method.cache_items import (
     make_energy_item,
     make_entropy_item,
     make_local_item,
     make_negative_item,
 )
-from eemf.method.cache_update import (
+from eemc.method.cache_update import (
     update_dual_local_cache,
     update_energy_cache,
     update_entropy_cache,
     update_negative_cache,
 )
-from eemf.method.constants import (
+from eemc.method.constants import (
     ENERGY_CAP,
     ENTROPY_CAP,
     LOCAL_CAP,
     NEG_CAP,
 )
-from eemf.method.distributions import (
+from eemc.method.distributions import (
     joint_quality_for_candidate,
     make_score_norm_state,
     make_visual_distribution_state,
     update_visual_distribution_for_dual_cache,
 )
-from eemf.method.scoring import (
+from eemc.method.scoring import (
     compose_logits,
     compute_cache_score,
     compute_energy,
@@ -53,7 +53,7 @@ def _target_on_device(target, ref: torch.Tensor) -> torch.Tensor:
 
 
 def _get_logits(args, feature, lm3d_model, clip_weights):
-    from eemf.evaluation.backbone_logits import get_logits
+    from eemc.evaluation.backbone_logits import get_logits
 
     return get_logits(args, feature, lm3d_model, clip_weights)
 

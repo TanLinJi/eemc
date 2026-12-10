@@ -3,11 +3,11 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from eemf.evaluation.protocols import BACKBONE_KEYS, DATASET_KEYS, parse_severity
+from eemc.evaluation.protocols import BACKBONE_KEYS, DATASET_KEYS, parse_severity
 
 
 def parse_args(argv=None):
-    parser = argparse.ArgumentParser(description="Run EEMF evaluation.")
+    parser = argparse.ArgumentParser(description="Run EEMC evaluation.")
 
     parser.add_argument("--backbone", required=True, choices=list(BACKBONE_KEYS))
     parser.add_argument("--dataset", required=True, choices=list(DATASET_KEYS))

@@ -7,14 +7,14 @@ from types import SimpleNamespace
 from pathlib import Path
 
 from data_utils.prompt_utils import get_prompt_template
-from eemf.evaluation.cli import parse_args
-from eemf.evaluation.protocols import (
+from eemc.evaluation.cli import parse_args
+from eemc.evaluation.protocols import (
     CORRUPTIONS,
     build_dataset_spec,
     get_backbone_spec,
     run_dir_name,
 )
-from eemf.evaluation.result_writer import RESULT_COLUMNS, make_result_row, upsert_result_rows
+from eemc.evaluation.result_writer import RESULT_COLUMNS, make_result_row, upsert_result_rows
 
 
 class ReleaseProtocolTests(unittest.TestCase):
@@ -105,7 +105,7 @@ class ReleaseProtocolTests(unittest.TestCase):
 
         template = get_prompt_template(args, ["airplane", "bathtub"], dataset_name="modelnet_c")
 
-        self.assertEqual(template["__eemf_prompt_type__"], "weighted_fusion")
+        self.assertEqual(template["__eemc_prompt_type__"], "weighted_fusion")
         self.assertEqual(len(template["dynamic_template"]["airplane"]), 10)
         self.assertEqual(len(template["dynamic_template"]["bathtub"]), 10)
 

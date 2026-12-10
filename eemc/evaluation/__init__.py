@@ -1,2 +1,2 @@
-"""Evaluation utilities for EEMF."""
+"""Evaluation utilities for EEMC."""
 

@@ -1,2 +1,2 @@
-"""EEMF release package."""
+"""EEMC release package."""
 

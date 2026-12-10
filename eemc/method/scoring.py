@@ -6,7 +6,7 @@ from typing import Optional, Tuple
 import torch
 import torch.nn.functional as F
 
-from eemf.method.constants import (
+from eemc.method.constants import (
     FIXED_ALPHA_G,
     FIXED_ALPHA_L,
     FIXED_ALPHA_N,

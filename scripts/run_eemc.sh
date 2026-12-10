@@ -2,7 +2,7 @@
 set -euo pipefail
 
 if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
-  echo "Usage: bash scripts/run_eemf.sh BACKBONE DATASET [GPU] [SEVERITY]"
+  echo "Usage: bash scripts/run_eemc.sh BACKBONE DATASET [GPU] [SEVERITY]"
   echo "BACKBONE: ulip, ulip2, openshape, uni3d"
   echo "DATASET: modelnet, scanobjnn, modelnet_c, scanobjnn_c"
   echo "SEVERITY: 0, 1, 2, 3, 4, or all; only valid for corrupted datasets"
@@ -10,7 +10,7 @@ if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
 fi
 
 if [[ "$#" -lt 2 || "$#" -gt 4 ]]; then
-  echo "Usage: bash scripts/run_eemf.sh BACKBONE DATASET [GPU] [SEVERITY]"
+  echo "Usage: bash scripts/run_eemc.sh BACKBONE DATASET [GPU] [SEVERITY]"
   echo "BACKBONE: ulip, ulip2, openshape, uni3d"
   echo "DATASET: modelnet, scanobjnn, modelnet_c, scanobjnn_c"
   echo "SEVERITY: 0, 1, 2, 3, 4, or all; only valid for corrupted datasets"
@@ -19,7 +19,7 @@ fi
 
 BACKBONE_KEY="$1"
 DATASET_KEY="$2"
-PHYSICAL_GPU="${3:-${EEMF_GPU:-0}}"
+PHYSICAL_GPU="${3:-${EEMC_GPU:-0}}"
 SEVERITY_VALUE="${4:-}"
 
 case "${BACKBONE_KEY}" in
@@ -70,7 +70,7 @@ export PYTHONUNBUFFERED=1
 
 cd "${PROJECT_ROOT}"
 
-python -m eemf.run \
+python -m eemc.run \
   --backbone "${BACKBONE_KEY}" \
   --dataset "${DATASET_KEY}" \
   "${SEVERITY_ARGS[@]}" \

@@ -5,15 +5,15 @@ import os
 import traceback
 from pathlib import Path
 
-from eemf.evaluation.cli import parse_args, project_root
-from eemf.evaluation.logging_utils import (
+from eemc.evaluation.cli import parse_args, project_root
+from eemc.evaluation.logging_utils import (
     append_log_footer,
     append_log_header,
     append_log_line,
     redirect_to_log,
 )
-from eemf.evaluation.protocols import build_dataset_spec, get_backbone_spec, run_dir_name
-from eemf.evaluation.result_writer import make_result_row, upsert_result_rows
+from eemc.evaluation.protocols import build_dataset_spec, get_backbone_spec, run_dir_name
+from eemc.evaluation.result_writer import make_result_row, upsert_result_rows
 
 
 def _resolve_under_root(root: Path, value: str) -> Path:
@@ -68,14 +68,14 @@ def _evaluate_one_stream(
     stream_index: int,
     stream_count: int,
 ):
-    from eemf.evaluation.model_setup import (
+    from eemc.evaluation.model_setup import (
         build_clip_weights_once,
         build_release_loader,
         build_text_distribution_once,
         build_text_distribution_template,
         set_release_seed,
     )
-    from eemf.method.engine import run_stream
+    from eemc.method.engine import run_stream
 
     args.cor_type = corruption_spec.cor_type
     test_loader = None
@@ -131,7 +131,7 @@ def main(argv=None) -> int:
     args = parse_args(argv)
     import torch
 
-    from eemf.evaluation.model_setup import (
+    from eemc.evaluation.model_setup import (
         apply_runtime_defaults,
         backbone_matches,
         get_backbone_name,

@@ -49,7 +49,7 @@ def get_prompt_template(cfg, classnames=None, dataset_name=None):
             raise ValueError(f"Unexpected mixed prompt source: {prompt_source}")
 
         return {
-            "__eemf_prompt_type__": "weighted_fusion",
+            "__eemc_prompt_type__": "weighted_fusion",
             "static_template": static_template,
             "dynamic_template": llm_prompts,
             "static_weight": getattr(cfg, "prompt_static_weight", 0.75),

@@ -1,4 +1,4 @@
-name: eemf
+name: eemc
 channels:
   - conda-forge
   - defaults

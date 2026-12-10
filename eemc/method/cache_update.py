@@ -2,7 +2,7 @@ from __future__ import annotations
 
 from typing import Dict, Optional
 
-from eemf.method.cache_items import scalar_value
+from eemc.method.cache_items import scalar_value
 
 
 def _inc(stats: Optional[Dict[str, int]], key: str) -> None:

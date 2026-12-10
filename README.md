@@ -54,30 +54,30 @@ Recommended workflow:
 
 ~~~bash
 conda env create -f environment.yml
-conda activate EEMC
+conda activate eemc
 
 # Prepare datasets under data/.
 # Prepare pre-trained backbone weights under weights/.
 
-bash scripts/run_EEMC_all.sh 0
+bash scripts/run_eemc_all.sh 0
 ~~~
 
 Here 0 is the physical GPU index. The released scripts use relative paths and write outputs to <code>results/</code>.
 
 ### 1. Environment
 
-The recommended environment name is <code>EEMC</code>:
+The recommended environment name is <code>eemc</code>:
 
 ~~~bash
 conda env create -f environment.yml
-conda activate EEMC
+conda activate eemc
 ~~~
 
 If you already have a compatible Conda environment, you can install the pip package list manually:
 
 ~~~bash
-conda create -n EEMC python=3.9 -y
-conda activate EEMC
+conda create -n eemc python=3.9 -y
+conda activate eemc
 pip install -r requirements.txt
 ~~~
 
@@ -135,6 +135,20 @@ add_global, add_local, dropout_global, dropout_local, rotate, scale, jitter
 
 Each corruption family has five severity levels, indexed from 0 to 4. The full corrupted evaluation therefore contains 35 streams. In this release, ScanObjectNN and ScanObjectNN-C use the hardest split.
 
+Alternatively, use the [dataset download script](tools/download_datasets.sh) to download both benchmarks (approximately 3.2 GB) directly into the layout above. The script requires <code>bash</code> and <code>wget</code> and supports resuming interrupted downloads by running the same command again.
+
+~~~bash
+# Download both datasets, including clean streams and class names.
+bash tools/download_datasets.sh
+
+# Download only one dataset.
+bash tools/download_datasets.sh modelnet_c
+bash tools/download_datasets.sh sonn_c
+
+# Use a Hugging Face mirror if needed.
+HF_ENDPOINT=https://hf-mirror.com bash tools/download_datasets.sh
+~~~
+
 ### 3. Pre-Trained Weights
 
 Place all backbone weights under <code>weights/</code>. The default paths used by the scripts are:
@@ -185,14 +199,14 @@ LLM_API_BASE_URL=https://api.deepseek.com/chat/completions
 LLM_TEMPERATURE=0.3
 ~~~
 
-Then run <code>python -m EEMC.run</code> with <code>--force-regenerate-prompts</code> or a custom prompt-cache setting. The code loads <code>.env</code> through <code>python-dotenv</code>.
+Then run <code>python -m eemc.run</code> with <code>--force-regenerate-prompts</code> or a custom prompt-cache setting. The code loads <code>.env</code> through <code>python-dotenv</code>.
 
 ### 5. Running EEMC
 
 Run one backbone on one dataset:
 
 ~~~bash
-bash scripts/run_EEMC.sh BACKBONE DATASET [GPU] [SEVERITY]
+bash scripts/run_eemc.sh BACKBONE DATASET [GPU] [SEVERITY]
 ~~~
 
 Arguments:
@@ -208,19 +222,19 @@ Examples:
 
 ~~~bash
 # Clean ModelNet with ULIP.
-bash scripts/run_EEMC.sh ulip modelnet 0
+bash scripts/run_eemc.sh ulip modelnet 0
 
 # Clean ScanObjectNN hardest split with OpenShape.
-bash scripts/run_EEMC.sh openshape scanobjnn 0
+bash scripts/run_eemc.sh openshape scanobjnn 0
 
 # ModelNet-C full all35 evaluation with ULIP-2.
-bash scripts/run_EEMC.sh ulip2 modelnet_c 0
+bash scripts/run_eemc.sh ulip2 modelnet_c 0
 
 # ScanObjectNN-C full all35 evaluation with Uni3D.
-bash scripts/run_EEMC.sh uni3d scanobjnn_c 0 all
+bash scripts/run_eemc.sh uni3d scanobjnn_c 0 all
 
 # ModelNet-C severity level 2 only: all seven corruption families at level 2.
-bash scripts/run_EEMC.sh ulip modelnet_c 0 2
+bash scripts/run_eemc.sh ulip modelnet_c 0 2
 ~~~
 
 For corrupted datasets, omitting <code>SEVERITY</code> or passing <code>all</code> runs all 35 streams. Passing a severity level runs all seven corruption families at that level. The released entry does not take an individual corruption name as an argument.
@@ -228,20 +242,20 @@ For corrupted datasets, omitting <code>SEVERITY</code> or passing <code>all</cod
 Run multiple backbones and datasets:
 
 ~~~bash
-bash scripts/run_EEMC_all.sh [GPU] [BACKBONES] [DATASETS]
+bash scripts/run_eemc_all.sh [GPU] [BACKBONES] [DATASETS]
 ~~~
 
 Examples:
 
 ~~~bash
 # Run all four backbones on all four datasets.
-bash scripts/run_EEMC_all.sh 0
+bash scripts/run_eemc_all.sh 0
 
 # Run ULIP and ULIP-2 on ModelNet-C and ScanObjectNN-C.
-bash scripts/run_EEMC_all.sh 0 ulip,ulip2 modelnet_c,scanobjnn_c
+bash scripts/run_eemc_all.sh 0 ulip,ulip2 modelnet_c,scanobjnn_c
 
 # Use the GPU id from an environment variable.
-EEMC_GPU=1 bash scripts/run_EEMC_all.sh
+EEMC_GPU=1 bash scripts/run_eemc_all.sh
 ~~~
 
 The batch script runs each selected backbone-dataset pair sequentially. Corrupted datasets use the full all35 protocol by default.
@@ -282,7 +296,7 @@ No aggregate rows are written. For the all35 protocol, the CSV stores the 35 con
 Check the command-line interface:
 
 ~~~bash
-python -m EEMC.run --help
+python -m eemc.run --help
 ~~~
 
 Run the lightweight release tests:

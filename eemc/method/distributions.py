@@ -4,7 +4,7 @@ from typing import Dict, Iterable, Optional
 
 import torch
 
-from eemf.method.constants import (
+from eemc.method.constants import (
     DIST_EPS,
     DIST_MIN_VAR,
     SCORE_NORM_CLIP,

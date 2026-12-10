@@ -5,11 +5,11 @@ DEFAULT_BACKBONES=("ulip" "ulip2" "openshape" "uni3d")
 DEFAULT_DATASETS=("modelnet" "scanobjnn" "modelnet_c" "scanobjnn_c")
 
 usage() {
-  echo "Usage: bash scripts/run_eemf_all.sh [GPU] [BACKBONES] [DATASETS]"
+  echo "Usage: bash scripts/run_eemc_all.sh [GPU] [BACKBONES] [DATASETS]"
   echo "BACKBONES: all or comma list from: ${DEFAULT_BACKBONES[*]}"
   echo "DATASETS: all or comma list from: ${DEFAULT_DATASETS[*]}"
-  echo "Example: bash scripts/run_eemf_all.sh 0"
-  echo "Example: bash scripts/run_eemf_all.sh 1 ulip,ulip2 modelnet_c,scanobjnn_c"
+  echo "Example: bash scripts/run_eemc_all.sh 0"
+  echo "Example: bash scripts/run_eemc_all.sh 1 ulip,ulip2 modelnet_c,scanobjnn_c"
 }
 
 contains_value() {
@@ -70,7 +70,7 @@ if [[ "$#" -gt 3 ]]; then
   exit 1
 fi
 
-gpu="${1:-${EEMF_GPU:-0}}"
+gpu="${1:-${EEMC_GPU:-0}}"
 backbone_arg="${2:-all}"
 dataset_arg="${3:-all}"
 
@@ -83,14 +83,14 @@ script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 total=$(( ${#selected_backbones[@]} * ${#selected_datasets[@]} ))
 index=0
 
-echo "EEMF batch started: ${total} runs"
+echo "EEMC batch started: ${total} runs"
 
 for backbone in "${selected_backbones[@]}"; do
   for dataset in "${selected_datasets[@]}"; do
     index=$((index + 1))
     echo "---- [${index}/${total}] ${backbone} ${dataset} ----"
-    bash "${script_dir}/run_eemf.sh" "${backbone}" "${dataset}" "${gpu}"
+    bash "${script_dir}/run_eemc.sh" "${backbone}" "${dataset}" "${gpu}"
   done
 done
 
-echo "EEMF batch finished: ${total} runs"
+echo "EEMC batch finished: ${total} runs"

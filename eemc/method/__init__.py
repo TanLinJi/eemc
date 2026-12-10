@@ -1,1 +1,1 @@
-"""Method components for EEMF."""
+"""Method components for EEMC."""

@@ -1,2 +1,2 @@
-"""Small shared utilities for EEMF."""
+"""Small shared utilities for EEMC."""
 
