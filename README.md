@@ -73,12 +73,21 @@ conda env create -f environment.yml
 conda activate eemc
 ~~~
 
+If Conda has already created <code>eemc</code> but the pip dependency installation failed, resume installation in the existing environment:
+
+~~~bash
+conda activate eemc
+python -m pip install -r requirements.txt --timeout 120 --retries 10 --resume-retries 30
+~~~
+
+These options allow longer network waits and more attempts to resume interrupted downloads. Packages already downloaded successfully can be reused from pip's cache. Open3D is not required by the current evaluation code.
+
 If you already have a compatible Conda environment, you can install the pip package list manually:
 
 ~~~bash
 conda create -n eemc python=3.9 -y
 conda activate eemc
-pip install -r requirements.txt
+python -m pip install -r requirements.txt --timeout 120 --retries 10 --resume-retries 30
 ~~~
 
 Main runtime versions used by the released experiments include:
@@ -162,20 +171,36 @@ Place all backbone weights under <code>weights/</code>. The default paths used b
 
 Official sources:
 
-- [ULIP / ULIP-2 weights](https://huggingface.co/datasets/auniquesun/Point-PRC/tree/main/pretrained-weights/ulip)
+- [ULIP weights](https://huggingface.co/datasets/auniquesun/Point-PRC/tree/main/pretrained-weights/ulip)
+- [ULIP-2 weights](https://huggingface.co/datasets/auniquesun/Point-PRC/tree/main/pretrained-weights/ulip-2)
 - [OpenShape pointbert-vitg14-rgb](https://huggingface.co/OpenShape/openshape-pointbert-vitg14-rgb)
 - [CLIP ViT-bigG-14 text encoder](https://huggingface.co/laion/CLIP-ViT-bigG-14-laion2B-39B-b160k)
 - [Uni3D model zoo](https://huggingface.co/BAAI/Uni3D/tree/main/modelzoo/uni3d-g)
 - [EVA02 text encoder for Uni3D](https://huggingface.co/timm/eva02_enormous_patch14_plus_clip_224.laion2b_s9b_b144k)
 
-OpenShape and Uni3D weights can be downloaded with the provided scripts:
+Use the unified [weight download script](tools/download_weights.py) for all four backbones. It requires Python 3 and <code>wget</code>, supports resuming interrupted downloads, and saves every file directly to the relative <code>weights/</code> paths listed above. These paths are anchored to the project root, even when the script is called from another directory.
 
 ~~~bash
-python weights/download_openshape_weights.py --variant vitg14
-python weights/download_uni3d_weights.py --with-task-ckpts
+# Download all weights required by the default evaluation settings (about 28.5 GB).
+python3 tools/download_weights.py
+
+# Download weights for one backbone only.
+python3 tools/download_weights.py ulip
+python3 tools/download_weights.py ulip2
+python3 tools/download_weights.py openshape
+python3 tools/download_weights.py uni3d
+
+# Inspect source URLs and relative destination paths without downloading.
+python3 tools/download_weights.py --dry-run
+
+# Use a Hugging Face mirror, with fallback to the official endpoint.
+HF_ENDPOINT=https://hf-mirror.com python3 tools/download_weights.py
+
+# Optional: download the alternative OpenShape ViT-L/14 variant.
+python3 tools/download_weights.py openshape --openshape-variant vitl14
 ~~~
 
-ULIP and ULIP-2 weights should be downloaded from the official link above and placed under the default ULIP paths.
+The default OpenShape variant is <code>vitg14</code>. ULIP and ULIP-2 share one SLIP text encoder. Uni3D downloads the text encoder and the ModelNet40/ScanObjectNN checkpoints used by this release.
 
 ### 4. Text Prompts and Optional LLM Configuration
 

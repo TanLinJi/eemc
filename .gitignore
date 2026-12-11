@@ -8,9 +8,7 @@ __pycache__/
 /data/
 
 # Downloaded model weights/checkpoints
-# Keep helper scripts directly under weights/, e.g. weights/download_*.py.
-/weights/*
-!/weights/*.py
+/weights/
 
 # Experiment outputs
 /results/
