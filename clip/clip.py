@@ -5,6 +5,7 @@ import warnings
 from typing import Union, List
 
 import torch
+from packaging.version import parse as parse_version
 from PIL import Image
 from torchvision.transforms import Compose, Resize, CenterCrop, ToTensor, Normalize
 from tqdm import tqdm
@@ -19,7 +20,7 @@ except ImportError:
     BICUBIC = Image.BICUBIC
 
 
-if torch.__version__.split(".") < ["1", "7", "1"]:
+if parse_version(torch.__version__) < parse_version("1.7.1"):
     warnings.warn("PyTorch version 1.7.1 or higher is recommended")
 
 
