@@ -231,7 +231,7 @@ Then run <code>python -m eemc.run</code> with <code>--force-regenerate-prompts</
 Run one backbone on one dataset:
 
 ~~~bash
-bash scripts/run_eemc.sh BACKBONE DATASET [GPU] [SEVERITY]
+bash scripts/run_eemc.sh BACKBONE DATASET [SEVERITY] [GPU]
 ~~~
 
 Arguments:
@@ -240,26 +240,31 @@ Arguments:
 | --- | --- | --- |
 | <code>BACKBONE</code> | <code>ulip</code>, <code>ulip2</code>, <code>openshape</code>, <code>uni3d</code> | 3D VLFM backbone. |
 | <code>DATASET</code> | <code>modelnet</code>, <code>scanobjnn</code>, <code>modelnet_c</code>, <code>scanobjnn_c</code> | Evaluation dataset. |
-| <code>GPU</code> | integer GPU id | Physical GPU index. Defaults to 0 or <code>EEMC_GPU</code>. |
 | <code>SEVERITY</code> | <code>0</code>, <code>1</code>, <code>2</code>, <code>3</code>, <code>4</code>, <code>all</code> | Optional; only valid for corrupted datasets. |
+| <code>GPU</code> | integer GPU id | Physical GPU index. Defaults to <code>EEMC_GPU</code> if set, otherwise 0. |
+
+To select a GPU for a clean dataset, pass an empty string in the <code>SEVERITY</code> position.
 
 Examples:
 
 ~~~bash
 # Clean ModelNet with ULIP.
-bash scripts/run_eemc.sh ulip modelnet 0
+bash scripts/run_eemc.sh ulip modelnet
 
-# Clean ScanObjectNN hardest split with OpenShape.
-bash scripts/run_eemc.sh openshape scanobjnn 0
+# Clean ScanObjectNN hardest split with OpenShape on GPU 1.
+bash scripts/run_eemc.sh openshape scanobjnn "" 1
 
 # ModelNet-C full all35 evaluation with ULIP-2.
-bash scripts/run_eemc.sh ulip2 modelnet_c 0
+bash scripts/run_eemc.sh ulip2 modelnet_c
 
 # ScanObjectNN-C full all35 evaluation with Uni3D.
-bash scripts/run_eemc.sh uni3d scanobjnn_c 0 all
+bash scripts/run_eemc.sh uni3d scanobjnn_c all 0
 
-# ModelNet-C severity level 2 only: all seven corruption families at level 2.
-bash scripts/run_eemc.sh ulip modelnet_c 0 2
+# ModelNet-C severity level 2 only on the default GPU.
+bash scripts/run_eemc.sh ulip modelnet_c 2
+
+# ScanObjectNN-C severity level 2 only on GPU 1.
+bash scripts/run_eemc.sh ulip scanobjnn_c 2 1
 ~~~
 
 For corrupted datasets, omitting <code>SEVERITY</code> or passing <code>all</code> runs all 35 streams. Passing a severity level runs all seven corruption families at that level. The released entry does not take an individual corruption name as an argument.
@@ -284,6 +289,8 @@ EEMC_GPU=1 bash scripts/run_eemc_all.sh
 ~~~
 
 The batch script runs each selected backbone-dataset pair sequentially. Corrupted datasets use the full all35 protocol by default.
+
+Interactive terminals display a persistent English overview that refreshes in place and remains visible after the run. It shows preparation, cache construction, evaluation progress, cumulative Top-1 accuracy, elapsed time, and the current evaluation's ETA. <code>Overall</code> counts completed evaluation streams: 7 for one corruption severity, 35 for all five severities, or 1 for clean data. The all35 view uses corruption rows and S0-S4 columns, with details for the active stream below the table. Cache progress counts processed samples against the available sample limit; this phase may finish early when the caches are full. Redirected terminal output uses plain-text progress checkpoints.
 
 ### 6. Outputs
 

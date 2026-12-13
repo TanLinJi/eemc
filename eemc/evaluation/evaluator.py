@@ -3,6 +3,7 @@ from __future__ import annotations
 import gc
 import os
 import traceback
+from functools import partial
 from pathlib import Path
 
 from eemc.evaluation.cli import parse_args, project_root
@@ -67,6 +68,7 @@ def _evaluate_one_stream(
     log_file: Path,
     stream_index: int,
     stream_count: int,
+    dashboard=None,
 ):
     from eemc.evaluation.model_setup import (
         build_clip_weights_once,
@@ -82,20 +84,27 @@ def _evaluate_one_stream(
     stream_label = f"{dataset_spec.dataset_name}/{corruption_spec.cor_type}"
 
     try:
-        print(f"---- stream {stream_index}/{stream_count}: {stream_label} ----", flush=True)
+        if dashboard is None:
+            print(f"---- stream {stream_index}/{stream_count}: {stream_label} ----", flush=True)
+        else:
+            dashboard.start_stream(corruption_spec.cor_type)
         with redirect_to_log(log_file):
             append_log_line(log_file, f"stream started: {stream_label}")
             set_release_seed(args.seed)
             test_loader, classnames, template = build_release_loader(args)
+            if dashboard is not None:
+                dashboard.prepare_stream(corruption_spec.cor_type, "Text prototypes", len(test_loader.dataset))
             clip_weights = build_clip_weights_once(args, clip_model, clip_weights_state, classnames, template)
 
+            if dashboard is not None:
+                dashboard.prepare_stream(corruption_spec.cor_type, "Text distribution")
             if clip_weights_state.get("text_dist") is None:
                 text_template = build_text_distribution_template(args, classnames, template)
             else:
                 text_template = template
             text_dist = build_text_distribution_once(args, clip_model, clip_weights_state, classnames, text_template)
 
-        with redirect_to_log(log_file, tee_stdout=True):
+        with redirect_to_log(log_file, tee_stdout=dashboard is None):
             result = run_stream(
                 args,
                 cfg["positive"],
@@ -104,6 +113,7 @@ def _evaluate_one_stream(
                 lm3d_model,
                 clip_weights,
                 text_dist=text_dist,
+                progress_callback=partial(dashboard.update_stream, corruption_spec.cor_type) if dashboard is not None else None,
             )
 
         append_log_line(log_file, f"stream finished: {stream_label}, acc={result.acc:.2f}, total={result.total}")
@@ -111,9 +121,13 @@ def _evaluate_one_stream(
             result_file,
             [make_result_row(dataset_spec, backbone_spec, corruption_spec, result.acc, "done")],
         )
+        if dashboard is not None:
+            dashboard.finish_stream(corruption_spec.cor_type, result.acc, result.total)
         return result
 
     except Exception:
+        if dashboard is not None:
+            dashboard.fail_stream(corruption_spec.cor_type)
         with redirect_to_log(log_file):
             append_log_line(log_file, f"stream failed: {stream_label}")
             traceback.print_exc()
@@ -130,6 +144,7 @@ def _evaluate_one_stream(
 def main(argv=None) -> int:
     args = parse_args(argv)
     import torch
+    from eemc.evaluation.dashboard import EvaluationDashboard
 
     from eemc.evaluation.model_setup import (
         apply_runtime_defaults,
@@ -156,11 +171,21 @@ def main(argv=None) -> int:
     log_file = run_dir / "run.log"
     run_dir.mkdir(parents=True, exist_ok=True)
 
+    if torch.cuda.is_available():
+        visible = os.environ.get("CUDA_VISIBLE_DEVICES", "").split(",")
+        device_index = int(args.device)
+        physical_gpu = visible[device_index].strip() if device_index < len(visible) and visible[device_index].strip() else str(device_index)
+        device_label = f"GPU {physical_gpu}"
+    else:
+        device_label = "CPU"
+    dashboard = EvaluationDashboard(dataset_spec, backbone_spec, device_label, print_freq=args.print_freq)
+
     old_cwd = os.getcwd()
     os.chdir(root)
     append_log_header(log_file)
 
     try:
+        dashboard.start()
         _precheck_data_files(root, dataset_spec, backbone_spec, result_file)
         with redirect_to_log(log_file):
             prompt_cache = validate_text_prompt_cache(args, dataset_spec.prompt_dataset, root)
@@ -170,14 +195,14 @@ def main(argv=None) -> int:
         if torch.cuda.is_available():
             torch.cuda.set_device(int(args.device))
 
-        print(f"---- loading {backbone_spec.display_name} models ----", flush=True)
+        dashboard.set_status("Loading models")
         with redirect_to_log(log_file):
             append_log_line(log_file, f"loading models: {backbone_spec.display_name}")
             set_release_seed(args.seed)
             clip_model, lm3d_model = load_release_models(args)
             cfg = load_release_config(args)
             append_log_line(log_file, "models ready")
-        print("---- models ready ----", flush=True)
+        dashboard.set_status("Models ready")
 
         clip_weights_state = {
             "clip_weights": None,
@@ -200,15 +225,24 @@ def main(argv=None) -> int:
                 log_file=log_file,
                 stream_index=stream_index,
                 stream_count=stream_count,
+                dashboard=dashboard,
             )
 
         append_log_footer(log_file, "done")
-        print(f"Results written to {result_file.relative_to(root)}", flush=True)
+        dashboard.finish()
         return 0
 
-    except Exception:
+    except KeyboardInterrupt:
+        dashboard.interrupt()
+        raise
+
+    except Exception as error:
         append_log_footer(log_file, "failed")
+        dashboard.fail(error)
         raise
 
     finally:
-        os.chdir(old_cwd)
+        try:
+            dashboard.stop()
+        finally:
+            os.chdir(old_cwd)

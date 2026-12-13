@@ -115,13 +115,22 @@ def _update_positive_state(
     )
 
 
+def _sample_count(test_loader):
+    dataset = getattr(test_loader, "dataset", None)
+    return len(dataset) if dataset is not None else None
+
+
 @torch.no_grad()
-def build_positive_caches(args, test_loader, lm3d_model, clip_weights, text_dist=None):
+def build_positive_caches(args, test_loader, lm3d_model, clip_weights, text_dist=None, progress_callback=None):
     entropy_cache = {}
     energy_cache = {}
     local_cache = {}
     visual_dist = make_visual_distribution_state()
     score_norm_state = make_score_norm_state()
+    processed = 0
+    total_samples = _sample_count(test_loader)
+    if progress_callback is not None:
+        progress_callback("cache", 0, total_samples, None)
 
     for pc, _target, _meta, rgb in test_loader:
         feature = _feature_from_batch(pc, rgb)
@@ -145,6 +154,10 @@ def build_positive_caches(args, test_loader, lm3d_model, clip_weights, text_dist
             compute_energy(clip_logits),
         )
 
+        processed += int(pc.size(0))
+        if progress_callback is not None:
+            progress_callback("cache", processed, total_samples, None)
+
         num_classes = int(clip_logits.size(1))
         if (
             sum(len(v) for v in entropy_cache.values()) >= ENTROPY_CAP * num_classes
@@ -157,7 +170,7 @@ def build_positive_caches(args, test_loader, lm3d_model, clip_weights, text_dist
 
 
 @torch.no_grad()
-def run_stream(args, pos_cfg, neg_cfg, test_loader, lm3d_model, clip_weights, text_dist=None) -> StreamResult:
+def run_stream(args, pos_cfg, neg_cfg, test_loader, lm3d_model, clip_weights, text_dist=None, progress_callback=None) -> StreamResult:
     print("---- building positive caches .... ----", flush=True)
     entropy_cache, energy_cache, local_cache, visual_dist, score_norm_state = build_positive_caches(
         args,
@@ -165,6 +178,7 @@ def run_stream(args, pos_cfg, neg_cfg, test_loader, lm3d_model, clip_weights, te
         lm3d_model,
         clip_weights,
         text_dist=text_dist,
+        progress_callback=progress_callback,
     )
     print("---- positive caches ready; evaluating test stream ! -----", flush=True)
 
@@ -179,6 +193,9 @@ def run_stream(args, pos_cfg, neg_cfg, test_loader, lm3d_model, clip_weights, te
     correct = 0
     total = 0
     print_freq = max(1, int(getattr(args, "print_freq", 500)))
+    total_samples = _sample_count(test_loader)
+    if progress_callback is not None:
+        progress_callback("eval", 0, total_samples, None)
 
     for batch_idx, (pc, target, _meta, rgb) in enumerate(test_loader):
         feature = _feature_from_batch(pc, rgb)
@@ -241,6 +258,8 @@ def run_stream(args, pos_cfg, neg_cfg, test_loader, lm3d_model, clip_weights, te
         target_device = _target_on_device(target, final_logits)
         correct += int((pred_final == target_device).sum().detach().cpu().item())
         total += int(target_device.numel())
+        if progress_callback is not None:
+            progress_callback("eval", total, total_samples, 100.0 * float(correct) / float(total))
 
         if batch_idx % print_freq == 0:
             running_acc = 100.0 * float(correct) / float(total)

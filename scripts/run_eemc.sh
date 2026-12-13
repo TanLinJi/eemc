@@ -2,25 +2,27 @@
 set -euo pipefail
 
 if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
-  echo "Usage: bash scripts/run_eemc.sh BACKBONE DATASET [GPU] [SEVERITY]"
+  echo "Usage: bash scripts/run_eemc.sh BACKBONE DATASET [SEVERITY] [GPU]"
   echo "BACKBONE: ulip, ulip2, openshape, uni3d"
   echo "DATASET: modelnet, scanobjnn, modelnet_c, scanobjnn_c"
   echo "SEVERITY: 0, 1, 2, 3, 4, or all; only valid for corrupted datasets"
+  echo "GPU: physical GPU index; defaults to EEMC_GPU or 0"
   exit 0
 fi
 
 if [[ "$#" -lt 2 || "$#" -gt 4 ]]; then
-  echo "Usage: bash scripts/run_eemc.sh BACKBONE DATASET [GPU] [SEVERITY]"
+  echo "Usage: bash scripts/run_eemc.sh BACKBONE DATASET [SEVERITY] [GPU]"
   echo "BACKBONE: ulip, ulip2, openshape, uni3d"
   echo "DATASET: modelnet, scanobjnn, modelnet_c, scanobjnn_c"
   echo "SEVERITY: 0, 1, 2, 3, 4, or all; only valid for corrupted datasets"
+  echo "GPU: physical GPU index; defaults to EEMC_GPU or 0"
   exit 1
 fi
 
 BACKBONE_KEY="$1"
 DATASET_KEY="$2"
-PHYSICAL_GPU="${3:-${EEMC_GPU:-0}}"
-SEVERITY_VALUE="${4:-}"
+SEVERITY_VALUE="${3:-}"
+PHYSICAL_GPU="${4:-${EEMC_GPU:-0}}"
 
 case "${BACKBONE_KEY}" in
   ulip|ulip2|openshape|uni3d)

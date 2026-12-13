@@ -89,7 +89,7 @@ for backbone in "${selected_backbones[@]}"; do
   for dataset in "${selected_datasets[@]}"; do
     index=$((index + 1))
     echo "---- [${index}/${total}] ${backbone} ${dataset} ----"
-    bash "${script_dir}/run_eemc.sh" "${backbone}" "${dataset}" "${gpu}"
+    bash "${script_dir}/run_eemc.sh" "${backbone}" "${dataset}" "" "${gpu}"
   done
 done
 
